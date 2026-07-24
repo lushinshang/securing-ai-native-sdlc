@@ -6,6 +6,12 @@
 
 原文：Jason Clinton（Anthropic），〈[How Anthropic secures its AI-native software development lifecycle](https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle)〉，2026-07-21。
 
+## 分享文
+
+當工程師每季交付程式碼暴增到八倍，安全團隊追的不該只是掃描器，而是整套開發生命週期的節奏失衡。Anthropic副資訊安全長Jason Clinton在《How Anthropic secures its AI-native software development lifecycle》揭露五階段安全控制如何嵌入生成現場，整合真實沙盒逃逸事件分析。
+
+> 原文作者：Jason Clinton（Anthropic）｜原文網址：https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle
+
 ## 內容重點
 
 - Anthropic 揭露內部數字：工程師每季程式碼交付量達 **8 倍**、逾 **80%** 合併程式碼可歸因於 Claude，並說明這些數字該如何解讀（產量≠生產力）。
