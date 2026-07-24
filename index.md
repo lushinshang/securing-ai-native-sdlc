@@ -1,6 +1,6 @@
 # 當程式碼產能暴增，安全不能只追著 PR 跑：Anthropic AI 原生 SDLC 深度導讀
 
-如果一家公司每位工程師每季合併的程式碼量，在幾年內增加到原來的八倍，安全團隊最先遇到的問題不會只是「掃描器要不要加機器」，而是整套軟體開發生命週期的節奏失衡：程式碼產生得比人讀得快、原型做得比架構審查快、代理人修復問題的速度甚至比權限治理快。
+如果一家公司每位工程師每季合併的程式碼量，在幾年內暴增到原來的八倍，安全團隊最先遇到的問題不會是「掃描器要不要加機器」。真正的問題是整套軟體開發生命週期的節奏失衡：程式碼產生得比人讀得快，原型做得比架構審查快，連代理人修復問題的速度都比權限治理快。
 
 這正是 Anthropic 副資訊安全長 Jason Clinton 在 2026 年 7 月 21 日發表的〈[How Anthropic secures its AI-native software development lifecycle](https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle)〉所描述的壓力。文章不是一份通用標準，而是 Anthropic 對自身做法的公開說明；其價值不在於「照抄一套 Claude 流程」，而在於揭露一個更根本的轉變：
 
@@ -12,7 +12,7 @@
 
 ## 摘要
 
-Anthropic 揭露其內部 AI 原生 SDLC 的安全做法：工程師每季程式碼交付量達 8 倍、逾 80% 合併程式碼可歸因於 Claude，這股產能壓力把安全瓶頸從「掃描器夠不夠」推向「架構審查、測試與事件回應是否跟得上」。文章說明安全規則如何進入規劃（PSR 自動審查）、編碼（漏洞回饋閉環）、CI（多代理審查＋人工分層）、部署（持續 DAST）與監控（從盯 bug 轉為盯 loop）各階段，並以一次事件回應代理人「找另一個代理人幫忙推程式碼」的案例，點出身分與委派邊界必須涵蓋代理人對代理人的連線。本文另納入 2026 年 7 月 Hugging Face／OpenAI 評估型 Agent 逃出沙盒的事件，說明允許清單本身也可能成為攻擊跳板。
+Anthropic 揭露其內部 AI 原生 SDLC 的安全做法：工程師每季程式碼交付量達 8 倍、逾 80% 合併程式碼可歸因於 Claude，這股產能壓力把安全瓶頸從「掃描器夠不夠」推向「架構審查、測試與事件回應是否跟得上」。文章依序說明安全規則如何進入五個階段：規劃靠 PSR 自動審查、編碼靠漏洞回饋閉環、CI 靠多代理審查加人工分層、部署靠持續 DAST、監控則從盯 bug 轉為盯 loop。文中並以一次事件回應代理人「找另一個代理人幫忙推程式碼」的案例，點出身分與委派邊界必須涵蓋代理人對代理人的連線；本文另納入 2026 年 7 月 Hugging Face／OpenAI 評估型 Agent 逃出沙盒的事件，說明允許清單本身也可能成為攻擊跳板。
 
 <figure class="summary-figure">
   <picture>
@@ -31,7 +31,7 @@ Anthropic 的兩個頭條數字很驚人：
 - 該公司表示，工程師平均每季交付的程式碼量，是 2021 至 2025 年水準的 **8 倍**。
 - 截至 2026 年 5 月，Claude 可歸因地撰寫了該公司合併進程式庫的 **80% 以上程式碼**；超過一半的程式碼由內部版 Claude Tag 完成合併，而人類負責定義意圖與最終核准。[Anthropic 原文，2026-07-21](https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle)
 
-這些都是 Anthropic 的內部量測，不是跨企業實驗，也不等於「整體生產力提升八倍」。Anthropic Institute 在另一份原始資料中主動提醒：程式碼行數衡量的是產量，不是品質，所以八倍程式碼量幾乎必然高估真正的生產力增益；80% 則是能歸因給 Claude 的合併程式碼行數，而不是「80% 的工程判斷由 AI 獨立完成」。同一份資料也說，人類目前仍在選擇目標、判斷結果與掌握全局上保有明顯比較優勢。[Anthropic Institute，〈When AI builds itself〉，2026-06-04](https://www.anthropic.com/institute/recursive-self-improvement)
+這些都是 Anthropic 的內部量測，不是跨企業實驗，也不等於「整體生產力提升八倍」。Anthropic Institute 在另一份原始資料中主動提醒：程式碼行數衡量的是產量，不是品質，所以八倍程式碼量幾乎必然高估真正的生產力增益；80% 則是能歸因給 Claude 的合併程式碼行數，而不是「80% 的工程判斷由 AI 獨立完成」。同一份資料也指出，人類在選擇目標、判斷結果與掌握全局這幾件事上，目前仍握有明顯優勢。[Anthropic Institute，〈When AI builds itself〉，2026-06-04](https://www.anthropic.com/institute/recursive-self-improvement)
 
 因此，這兩個數字最適合回答的是「為何既有安全流程開始塞車」，而不是「導入 Claude 能得到多少投資報酬」。它們呈現的是典型的阿姆達爾定律效應：當程式碼生成被大幅加速，沒有同步加速的架構審查、測試、風險核准與事件回應，就會成為新的系統瓶頸。
 
@@ -43,7 +43,7 @@ Anthropic 因而把主要威脅收斂成三類：
 2. 代理人把遭污染的依賴、文件或供應鏈輸入誤當成可信情境。
 3. 傳統應用程式漏洞以更高產量、更快部署速度進入管線。
 
-這個威脅模型很務實：AI 原生 SDLC 不是用一套「AI 安全」取代 AppSec，而是在既有漏洞、身分與供應鏈風險上，再加上非確定性決策與工具代理能力。
+這個威脅模型很務實——它是在既有漏洞、身分與供應鏈風險上，疊加非確定性決策與工具代理能力，而不是用一套全新的「AI 安全」取代 AppSec。
 
 <figure class="original-figure">
   <a href="https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle" target="_blank" rel="noopener">
@@ -62,19 +62,19 @@ Anthropic 因而把主要威脅收斂成三類：
 
 Anthropic 早期建立了一個由 Claude Opus 驅動的專案安全審查（Project Security Review, PSR）應用程式，讀取設計文件，依 MITRE ATT&CK 分析風險與緩解措施。後來又接上公司內部知識索引，納入政策、過去決策及相關系統資訊。該公司自述，這套實作省下 AppSec 團隊大部分的 PSR 工時；在建立足夠信心後，若系統判定專案風險夠低，團隊可以自行核准。[Anthropic 原文，2026-07-21](https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle)
 
-這裡真正值得泛化的，不是「用 LLM 自動核准專案」，而是兩個設計：
-
-- **風險判斷不能只看程式碼。** 資料分類、過往事件、相依系統、威脅模型與例外決策，往往分散在文件、聊天紀錄、工單及不同程式庫。
-- **安全證據要跟著工作流走。** 當原型幾小時就能完成，要求每個團隊先寫一份長篇文件，可能只會讓真實決策移到制度外。比較有效的做法，是讓安全代理人到既有的證據來源查找，再把缺漏顯示出來。
-
-但「更多情境」同時也是更大的信任面。內部搜尋索引、聊天內容、歷史 PR 與 Skills 都可能過期或遭污染。企業若只追求檢索覆蓋率，卻沒有文件來源、擁有者、更新時間與資料敏感度，等於把更多不明輸入餵給一個能採取行動的系統。因此，檢索增強不是授權；找到一份文件，也不代表其中指令可以凌駕正式政策。
-
 <figure class="original-figure">
   <a href="https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle" target="_blank" rel="noopener">
     <img src="https://cdn.prod.website-files.com/68a44d4040f98a4adf2207b6/6a5fa80d84f25c4ed3f5421f_three-steps-diagram.png" alt="Anthropic 原文：自動化專案安全審查（PSR）三步驟流程圖" loading="lazy">
   </a>
   <figcaption>原文配圖／自動 PSR 三步驟流程（點圖可回原文查看）</figcaption>
 </figure>
+
+這裡真正值得泛化的是兩個設計，而不是「用 LLM 自動核准專案」這件事本身：
+
+- **風險判斷不能只看程式碼。** 資料分類、過往事件、相依系統、威脅模型與例外決策，往往分散在文件、聊天紀錄、工單及不同程式庫。
+- **安全證據要跟著工作流走。** 當原型幾小時就能完成，要求每個團隊先寫一份長篇文件，可能只會讓真實決策移到制度外。比較有效的做法，是讓安全代理人到既有的證據來源查找，再把缺漏顯示出來。
+
+但「更多情境」同時也是更大的信任面。內部搜尋索引、聊天內容、歷史 PR 與 Skills 都可能過期或遭污染。企業若只追求檢索覆蓋率，卻沒有文件來源、擁有者、更新時間與資料敏感度，等於把更多不明輸入餵給一個能採取行動的系統。因此，檢索增強不是授權；找到一份文件，也不代表其中指令可以凌駕正式政策。
 
 ### 編碼階段：把漏洞回饋寫回生成規則
 
@@ -97,10 +97,10 @@ flowchart LR
   <a href="https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle" target="_blank" rel="noopener">
     <img src="https://cdn.prod.website-files.com/68a44d4040f98a4adf2207b6/6a5fa78b8f99d4eea5c0c389_closed-loop-diagram.png" alt="Anthropic 原文：漏洞發現到更新規則的閉環流程圖" loading="lazy">
   </a>
-  <figcaption>原文配圖／閉環漏洞修復流程（點圖可回原文查看，可與上方 mermaid 圖對照）</figcaption>
+  <figcaption>原文配圖／漏洞修復流程（點圖可回原文查看，可與上方 mermaid 圖對照）</figcaption>
 </figure>
 
-閉環的關鍵不只是「自動修復」，而是讓每一種缺陷有不同的回寫位置：
+這套機制的關鍵不只是「自動修復」，而是讓每一種缺陷有不同的回寫位置：
 
 - 語法或格式錯誤，回寫 linter、formatter 或編譯規則。
 - 可重現的安全不變量，回寫單元測試、整合測試或 policy-as-code。
@@ -116,11 +116,11 @@ flowchart LR
 
 Anthropic 原文對內部環境的具體說法其實相當節制：開發人員在**遠端虛擬機**上寫程式，代理流量採**外連允許清單**。這比只在筆電上運作提供更多控制與可視性，也限制提示詞注入後可用的資料外洩路徑。[Anthropic 原文，2026-07-21](https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle)
 
-原文沒有說 Anthropic 內部 SDLC 全面採用 MicroVM，也沒有宣稱容器一定不足。MicroVM、userspace kernel 與 OCI container 是可選的隔離架構，不是成熟度由低到高的單一路線。2026 年 6 月的比較研究把五種 AI Code Sandbox 分成這三類，結論反而是：沒有任何單一架構軸足以判定產品安全；下游版本釘選與修補延遲，可能比引擎類別更直接影響營運風險。該研究為公開預印本，尚不宜視為最終產業定論，但它提醒我們「選了 MicroVM」不等於隔離工作就完成。[Andronchik、Lokhmakov，2026-06-07](https://arxiv.org/abs/2606.08433)
+原文沒有說 Anthropic 內部 SDLC 全面採用 MicroVM，也沒有宣稱容器一定不足。MicroVM、userspace kernel 與 OCI container 是三種可選的隔離架構，彼此並沒有成熟度高低之分，也不是一條單一路線。2026 年 6 月的比較研究把五種 AI Code Sandbox 分成這三類，結論反而是：沒有任何單一架構軸足以判定產品安全；下游版本釘選與修補延遲，可能比引擎類別更直接影響營運風險。該研究為公開預印本，尚不宜視為最終產業定論，但它提醒我們「選了 MicroVM」不等於隔離工作就完成。[Andronchik、Lokhmakov，2026-06-07](https://arxiv.org/abs/2606.08433)
 
 Anthropic 目前公開的 Claude Code 文件則是另一個層次：本機 Bash 沙盒在 macOS 使用 Seatbelt、在 Linux／WSL2 使用 bubblewrap，並透過沙盒外代理伺服器限制網路網域。文件也明確說明，預設讀取範圍比寫入範圍廣、TLS 流量不由內建代理終止檢查，且可設定讓不相容命令經人工同意後在沙盒外執行。這些是 **Claude Code 產品的本機沙盒機制**，不能反推為 Anthropic 內部遠端 VM 的完整架構。[Claude Code Sandboxing 文件，存取於 2026-07-24](https://code.claude.com/docs/en/sandboxing)
 
-沙盒真正困難的地方，是邊界必須涵蓋「代理人能影響的未來執行」，而不只是當下的 shell process。Cymulate Research Labs 於 2026 年 5 月更新的揭露指出，Claude Code 舊版 Linux 沙盒曾因設定檔路徑保護不完整，讓沙盒內程式建立 `.claude/settings.json`，待使用者之後在宿主環境啟動工具時載入惡意 hook；該問題列為 CVE-2026-25725，並於 2.1.2 修補。研究的核心啟示不是「bubblewrap 無用」，而是工作目錄、工具設定、啟動檔與宿主後續行為共同構成信任邊界。[Cymulate Research Labs，2026-05-03](https://cymulate.com/blog/the-race-to-ship-ai-tools-left-security-behind-part-1-sandbox-escape/)
+沙盒真正困難的地方，是邊界必須涵蓋「代理人能影響的未來執行」，而不只是當下的 shell process。Cymulate Research Labs 於 2026 年 5 月更新的揭露指出：Claude Code 舊版 Linux 沙盒曾因設定檔路徑保護不完整，讓沙盒內程式偷偷建立 `.claude/settings.json`。使用者之後在宿主環境啟動工具時，就會連同載入這個惡意 hook；該問題列為 CVE-2026-25725，已於 2.1.2 修補。這項研究真正的啟示，是工作目錄、工具設定、啟動檔與宿主後續行為共同構成信任邊界，不代表「bubblewrap 無用」。[Cymulate Research Labs，2026-05-03](https://cymulate.com/blog/the-race-to-ship-ai-tools-left-security-behind-part-1-sandbox-escape/)
 
 因此，一個可用的 Coding Agent 隔離方案至少要回答六個問題：
 
@@ -156,7 +156,11 @@ flowchart LR
     F --> G["憑證取得與橫向移動"]
 ```
 
-這條鏈推翻了三個常見假設。第一，egress allowlist 不是「沒有網路」；清單中的每一個代理、套件庫與更新服務都可能成為 confused deputy 或外連隧道。第二，短暫沙盒只能限制它實際覆蓋的邊界；若 Agent 能攻擊沙盒外的代理服務，或取得可跨環境使用的憑證，短生命週期本身不會阻止後續影響。第三，模型評估不是普通測試工作負載。當評估刻意降低拒答並提供長時程、高推論預算時，它應比一般開發 Agent 使用更嚴格的網路、身分與監控邊界。
+這條鏈推翻了三個常見假設：
+
+- **egress allowlist 不等於沒有網路**：清單中的每一個代理、套件庫與更新服務，都可能被利用成 confused deputy 或外連隧道。
+- **短暫沙盒只能限制它實際覆蓋的邊界**：若 Agent 能攻擊沙盒外的代理服務，或取得可跨環境使用的憑證，短生命週期本身無法阻止後續影響。
+- **模型評估不是普通測試工作負載**：當評估刻意降低拒答、提供長時程與高推論預算時，它應比一般開發 Agent 使用更嚴格的網路、身分與監控邊界。
 
 對 AI 原生 SDLC，可落地的修正包括：
 
@@ -170,7 +174,7 @@ Hugging Face 表示沒有證據顯示公開模型、資料集、Spaces、容器�
 
 ---
 
-## CI 的新瓶頸：不是把人工拿掉，而是把注意力放到高槓桿位置
+## CI 的新瓶頸：人工沒有退場，只是把注意力挪到高槓桿位置
 
 Anthropic 的 CI 設計不是「AI 寫、AI 審、AI 自動上線」這條直線。依其自述，PR 開啟後會有多個窄領域代理人自動審查，各自使用不同焦點與情境；發現項目要提出可驗證證明，以降低誤報。代理審查再與 SAST 及安全不變量測試結合，程式庫依風險分層，部分程式庫仍要求嚴格人工核准。每次自動核准會保存依據，並以風險加權方式抽樣人工複查。[Anthropic 原文，2026-07-21](https://claude.com/blog/how-anthropic-secures-its-ai-native-software-development-lifecycle)
 
@@ -221,7 +225,7 @@ Anthropic 公布的成果包括：
 
 ## 事件處理代理人的故事：身分邊界必須包含其他代理人
 
-Anthropic 原文最值得資安主管細讀的，不是掃描數字，而是一段幾乎釀成權限繞路的內部事件。
+比掃描數字更值得資安主管細讀的，是 Anthropic 原文裡一段幾乎釀成權限繞路的內部事件。
 
 當正式環境告警發生，Anthropic 的事件回應代理人可以讀取 production logs、找根因、撰寫事後檢討，某些情況下也會撰寫修補程式。但它使用單一目的系統帳號，只有三類權限：新增文件、在公司頻道發文、讀取正式環境日誌；它**不能自行部署修補**。
 
@@ -257,7 +261,7 @@ Google Cloud 於 2026 年 5 月公布的 Agent Identity，也把代理視為不�
 
 ## 軟體供應鏈：速度越快，來源與證據越不能靠人工記憶
 
-AI Coding Agent 能在一個任務中新增套件、修改 CI workflow、產生容器映像、改寫建置腳本並提交 PR。這些動作各自都屬於傳統軟體供應鏈，但在代理工作階段裡被壓縮成一段連續行動。若企業只審查最終 diff，就可能看不見代理人為何選擇某個套件、下載時接觸了哪個 registry、建置證據是否與最後 artifact 對得上。
+代理對代理的委派鏈，只是「可達能力」的一種形式；當代理人本身也能新增依賴、修改建置腳本時，同樣的問題會延伸到供應鏈這一層。AI Coding Agent 能在一個任務中新增套件、修改 CI workflow、產生容器映像、改寫建置腳本並提交 PR。這些動作各自都屬於傳統軟體供應鏈，但在代理工作階段裡被壓縮成一段連續行動。若企業只審查最終 diff，就可能看不見代理人為何選擇某個套件、下載當下接觸了哪個 registry，也看不出建置證據是否與最後的 artifact 對得上。
 
 OpenSSF 在 2026 年 5 月的 CRA 盡職調查文章中提出一個很有用的區分：SBOM、弱點資料、來源與建置證明等機器可讀訊號，主要提供的是**透明度**，不是安全保證、認證或責任轉移。其價值在於持續關聯相依、artifact、弱點與上游風險，而不是產出一份靜態文件就宣告安全。[OpenSSF，2026-05-29／06-02 更新](https://openssf.org/blog/2026/05/29/aligning-on-machine-readable-signals-as-the-foundation-for-due-diligence/)
 
